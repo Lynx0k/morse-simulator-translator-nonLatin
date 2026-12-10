@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Morse Code Character Generator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Segoe UI, Tahoma, sans-serif;
+      background: #f3f3f3;
+      color: #111;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+      padding: 6px;
+      gap: 6px;
+    }
+
+    .left {
+      width: 70%;
+      display: flex;
+    }
+
+    .right {
+      width: 30%;
+      overflow-y: auto;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100%;
+      resize: none;
+      border: 1px solid #cfcfcf;
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+      color: #111;
+      font-size: 28px;
+      font-family: Consolas, Monaco, monospace;
+      line-height: 1.45;
+      outline: none;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #d7d7d7;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 14px;
+      margin-bottom: 2px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .langButtons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .langBtn {
+      border: none;
+      background: #e5e5e5;
+      border-radius: 4px;
+      padding: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .langBtn:hover {
+      background: #d9d9d9;
+    }
+
+    .langBtn.active {
+      background: #0078d7;
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      background: #fafafa;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .checkboxGrid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    label {
+      font-size: 13px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 5px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 6px;
+    }
+
+    .customBox {
+      width: 100%;
+    }
+
+    .rangeBox {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .rangeBox span {
+      text-align: right;
+      font-size: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input[type="range"] {
+      flex: 1;
+    }
+
+    .statsGrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    button.action {
+      border: none;
+      background: #0078d7;
+      color: white;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 13px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button.action:hover {
+      background: #0063b1;
+    }
+
+    button.action:disabled {
+      background: #e5e5e5;
+      cursor: not-allowed;
+    }
+
+    .countBox {
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .small {
+      font-size: 11px;
+      color: #555;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="left">
+      <textarea id="output"></textarea>
+    </div>
+
+    <div class="right">
+
+      <div class="card">
+        <h3>Alphabet</h3>
+
+        <div class="langButtons">
+          <button class="langBtn active" data-panel="itu">ITU‑R</button>
+          <button class="langBtn" data-panel="ru">Russian</button>
+          <button class="langBtn" data-panel="gr">Greek</button>
+          <button class="langBtn" data-panel="jp">Japanese</button>
+          <button class="langBtn" data-panel="custom">Custom</button>
+        </div>
+
+        <div id="ituPanel" class="panel active">
+          <b>Letters:</b><br>
+          ABCDEFGHIJKLMNOPQRSTUVWXYZ
+          <br><br>
+
+          <b>Digits:</b><br>
+          1234567890
+          <br><br>
+
+          <b>Punctuation:</b><br>
+          .,?'!/()&:;=+-_"$@
+        </div>
+
+        <div id="ruPanel" class="panel">
+          <b>Letters:</b><br>
+          АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
+          <br><br>
+
+          <b>Digits:</b><br>
+          1234567890
+          <br><br>
+
+          <b>Punctuation:</b><br>
+          .,?'!/():;-—"@
+        </div>
+
+        <div id="grPanel" class="panel">
+          <b>Letters:</b><br>
+          ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ
+          <br><br>
+
+          <b>Digits:</b><br>
+          1234567890
+          <br><br>
+
+          <b>Punctuation:</b><br>
+          .,?'!/()&:;=+-_"$@
+        </div>
+
+        <div id="jpPanel" class="panel">
+          <b>Letters:</b><br>
+          アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヰヱヲン
+          <br><br>
+
+          <b>Digits:</b><br>
+          一二三四五六七八九〇
+          <br><br>
+
+          <b>Punctuation:</b><br>
+          ゛゜ー、。()
+        </div>
+
+        <div id="customPanel" class="panel">
+          <label>
+            Characters
+          </label>
+          <input id="customCharacters" class="customBox" type="text" placeholder="Enter your own characters">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Character Types</h3>
+
+        <div class="checkboxGrid">
+          <label>
+            <input type="checkbox" id="letters" checked>
+            Letters
+          </label>
+
+          <label>
+            <input type="checkbox" id="digits" checked>
+            Digits
+          </label>
+
+          <label>
+            <input type="checkbox" id="punctuation">
+            Punctuation
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Generation</h3>
+
+        <div class="statsGrid">
+          <label>
+            Groups<br>
+            <input id="groups" type="number" value="100" min="1">
+          </label>
+
+          <label>
+            Chars / Group<br>
+            <input id="groupSize" type="number" value="5" min="1">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Font Size</h3>
+
+        <div class="rangeBox">
+          <input id="fontSize" type="range" min="12" max="72" value="28">
+          <span id="fontDisplay">28px</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Text Case</h3>
+
+        <div class="statsGrid">
+          <button id="uppercaseBtn" class="action">UPPERCASE</button>
+          <button id="lowercaseBtn" class="action">lowercase</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Counts</h3>
+
+        <div class="countBox">
+          Available Characters:
+          <b id="availableCount">0</b>
+          <br>
+
+          Generated Characters:
+          <b id="generatedCount">0</b>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Actions</h3>
+
+        <div class="buttons">
+          <button id="generateBtn" class="action">Generate</button>
+          <button id="resetBtn" class="action">Reset</button>
+
+          <button id="clearBtn" class="action">Clear</button>
+          <button id="copyBtn" class="action">Copy</button>
+
+          <button id="exportBtn" class="action">Export</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    const output = document.getElementById('output');
+    let currentLanguage = 'itu';
+    const alphabets = {
+      itu: {
+        letters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        digits: "1234567890",
+        punctuation: ".,?'!/()&:;=+-_\"$@"
+      },
+      ru: {
+        letters: "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ",
+        digits: "1234567890",
+        punctuation: ".,?'!/():;-—\"@"
+      },
+      gr: {
+        letters: "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ",
+        digits: "1234567890",
+        punctuation: ".,?'!/()&:;=+-_\"$@"
+      },
+      jp: {
+        letters: "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヰヱヲン",
+        digits: "一二三四五六七八九〇",
+        punctuation: "゛゜ー、。()"
+      }
+    };
+    const letters = document.getElementById('letters');
+    const digits = document.getElementById('digits');
+    const punctuation = document.getElementById('punctuation');
+    const availableCount = document.getElementById('availableCount');
+    const generatedCount = document.getElementById('generatedCount');
+    const uppercaseBtn = document.getElementById('uppercaseBtn');
+    const lowercaseBtn = document.getElementById('lowercaseBtn');
+
+    function updateLanguageButtons() {
+      const disable =
+        currentLanguage === "custom" ||
+        currentLanguage === "jp";
+      uppercaseBtn.disabled = disable;
+      lowercaseBtn.disabled = disable;
+    }
+
+    function updateAvailableCount() {
+      let chars = "";
+      if (currentLanguage === "custom") {
+        chars = document.getElementById('customCharacters').value;
+      } else {
+        const set = alphabets[currentLanguage];
+        if (letters.checked) chars += set.letters;
+        if (digits.checked) chars += set.digits;
+        if (punctuation.checked) chars += set.punctuation;
+      }
+      availableCount.textContent = [...new Set(chars.split(''))].length;
+    }
+    document.querySelectorAll('.langBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.langBtn')
+          .forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.panel')
+          .forEach(p => p.classList.remove('active'));
+        if (btn.dataset.panel === "custom") {
+          currentLanguage = "custom";
+          document.getElementById('customPanel')
+            .classList.add('active');
+          letters.disabled = true;
+          digits.disabled = true;
+          punctuation.disabled = true;
+        } else {
+          currentLanguage = btn.dataset.panel;
+          document.getElementById(
+            btn.dataset.panel + "Panel"
+          ).classList.add('active');
+          letters.disabled = false;
+          digits.disabled = false;
+          punctuation.disabled = false;
+        }
+        updateLanguageButtons();
+        updateAvailableCount();
+      });
+    });
+    [letters, digits, punctuation].forEach(el => {
+      el.addEventListener('change', updateAvailableCount);
+    });
+    document.getElementById('customCharacters')
+      .addEventListener('input', updateAvailableCount);
+    document.getElementById('fontSize')
+      .addEventListener('input', e => {
+        output.style.fontSize = e.target.value + "px";
+        document.getElementById('fontDisplay')
+          .textContent = e.target.value + "px";
+      });
+    uppercaseBtn.addEventListener('click', () => {
+      output.value = output.value.toUpperCase();
+    });
+    lowercaseBtn.addEventListener('click', () => {
+      output.value = output.value.toLowerCase();
+    });
+
+    function getPool() {
+      if (currentLanguage === "custom") {
+        return document.getElementById(
+          'customCharacters'
+        ).value;
+      }
+      let chars = "";
+      let set = alphabets[currentLanguage];
+      if (letters.checked) chars += set.letters;
+      if (digits.checked) chars += set.digits;
+      if (punctuation.checked) chars += set.punctuation;
+      return chars;
+    }
+
+    function updateGeneratedCount() {
+      const count =
+        output.value.replace(/\s/g, '').length;
+      generatedCount.textContent = count;
+    }
+    document.getElementById('generateBtn')
+      .addEventListener('click', () => {
+        const pool = getPool();
+        if (!pool.length) {
+          alert('No characters available.');
+          return;
+        }
+        const groups =
+          Math.max(
+            1,
+            parseInt(
+              document.getElementById(
+                'groups'
+              ).value
+            ) || 1
+          );
+        const size =
+          Math.max(
+            1,
+            parseInt(
+              document.getElementById(
+                'groupSize'
+              ).value
+            ) || 1
+          );
+        let result = [];
+        for (let g = 0; g < groups; g++) {
+          let group = '';
+          for (let i = 0; i < size; i++) {
+            group +=
+              pool[
+                Math.floor(
+                  Math.random() * pool.length
+                )
+              ];
+          }
+          result.push(group);
+        }
+        output.value = result.join(' ');
+        updateGeneratedCount();
+      });
+    document.getElementById('clearBtn')
+      .addEventListener('click', () => {
+        output.value = '';
+        updateGeneratedCount();
+      });
+    document.getElementById('copyBtn')
+      .addEventListener('click', async () => {
+        await navigator.clipboard.writeText(
+          output.value
+        );
+      });
+    document.getElementById('exportBtn')
+      .addEventListener('click', () => {
+        const blob = new Blob(
+          [output.value], {
+            type: 'text/plain'
+          }
+        );
+        const url =
+          URL.createObjectURL(blob);
+        const a =
+          document.createElement('a');
+        a.href = url;
+        a.download = 'morse-character-groups.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    document.getElementById('resetBtn')
+      .addEventListener('click', () => {
+        currentLanguage = 'itu';
+        document.querySelectorAll('.langBtn')
+          .forEach(b => b.classList.remove('active'));
+        document.querySelector(
+          '[data-panel="itu"]'
+        ).classList.add('active');
+        document.querySelectorAll('.panel')
+          .forEach(p => p.classList.remove('active'));
+        document.getElementById('ituPanel')
+          .classList.add('active');
+        letters.checked = true;
+        digits.checked = true;
+        punctuation.checked = false;
+        letters.disabled = false;
+        digits.disabled = false;
+        punctuation.disabled = false;
+        document.getElementById(
+          'groups'
+        ).value = 100;
+        document.getElementById(
+          'groupSize'
+        ).value = 5;
+        document.getElementById(
+          'fontSize'
+        ).value = 28;
+        output.style.fontSize = '28px';
+        document.getElementById(
+          'fontDisplay'
+        ).textContent = '28px';
+        document.getElementById(
+          'customCharacters'
+        ).value = '';
+        updateLanguageButtons();
+        updateAvailableCount();
+      });
+    updateLanguageButtons();
+    updateAvailableCount();
+    updateGeneratedCount();
+  </script>
+
+</body>
+
+</html>
